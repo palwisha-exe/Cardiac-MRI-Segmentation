@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this research software, cite the project and cite the ACDC dataset paper listed in docs/DATASET_AND_LICENSE.md."
+title: "Cardiac MRI Segmentation"
+type: software
+version: 0.1.0
+abstract: >-
+  Research software for patient-level training and validation of a compact
+  2D U-Net for right ventricle, myocardium, and left ventricle segmentation
+  in cardiac MRI using the ACDC dataset.
+keywords:
+  - cardiac MRI
+  - medical image segmentation
+  - PyTorch
+  - U-Net
+  - ACDC

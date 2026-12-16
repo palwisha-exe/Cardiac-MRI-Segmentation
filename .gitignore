@@ -1,0 +1,77 @@
+# Python environments, bytecode, and test/tool caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+build/
+dist/
+
+# Editors and operating systems
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs, temporary files, and crash dumps
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+core
+core.*
+
+# All local dataset files, caches, and generated model/research artifacts
+/data/
+/artifacts/
+/reports/
+/manuscript/
+
+# Dataset-derived patient-level split
+/configs/patient_split.json
+**/*split*.json
+
+# Medical imaging and archive formats, regardless of location
+*.nii
+*.nii.gz
+*.dcm
+*.mha
+*.mhd
+*.nrrd
+*.hdr
+*.img
+*.zip
+*.tar
+*.tar.gz
+*.npz
+*.npy
+
+# Model weights and exports
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# Credentials and private local configuration
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+secrets.toml
+*.secret
+*.token
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+secrets.*
+credentials.*

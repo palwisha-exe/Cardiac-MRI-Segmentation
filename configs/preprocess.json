@@ -1,0 +1,15 @@
+{
+  "dataset_root": "data/ACDC",
+  "training_subdirectory": "database/training",
+  "output_root": "data/processed_acdc",
+  "target_inplane_spacing_mm": 1.4,
+  "output_size": 384,
+  "frame_selection": "Info.cfg ED and ES only",
+  "canonical_orientation": "RAS",
+  "label_mapping": {
+    "0": "background",
+    "1": "RV",
+    "2": "MYO",
+    "3": "LV"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "seed": 1337,
+  "preprocessing_config": "configs/preprocess.json",
+  "device": "auto",
+  "batch_size": 1,
+  "num_workers": 0,
+  "epochs": 80,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "dice_weight": 1.0,
+  "cross_entropy_weight": 1.0,
+  "model": {
+    "in_channels": 1,
+    "num_classes": 4,
+    "base_channels": 16,
+    "depth": 4
+  },
+  "augmentation": {
+    "enabled": true,
+    "rotation_degrees": 10,
+    "scale_range": [0.95, 1.05],
+    "intensity_scale_range": [0.9, 1.1],
+    "intensity_shift_range": [-0.05, 0.05],
+    "horizontal_flip_probability": 0.5,
+    "vertical_flip_probability": 0.5
+  },
+  "data_loader": {
+    "pin_memory": false,
+    "persistent_workers": false,
+    "drop_last": false
+  },
+  "checkpoint_dir": "artifacts/checkpoints",
+  "log_path": "artifacts/logs/training.jsonl"
+}

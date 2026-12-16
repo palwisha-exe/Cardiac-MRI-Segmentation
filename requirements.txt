@@ -1,0 +1,11 @@
+# Direct runtime and development dependencies, pinned to the verified setup.
+torch==2.15.0
+monai==1.6.2
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.11.2
+pandas==3.1.2
+nibabel==5.5.0
+SimpleITK==2.5.8
+streamlit==1.68.0
+pytest==9.2.0

@@ -1,0 +1,51 @@
+{
+  "seed": 1337,
+  "preprocessing_config": "configs/preprocess.json",
+  "device": "mps",
+  "batch_size": 1,
+  "num_workers": 0,
+  "epochs": 20,
+  "early_stopping_patience": 5,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "dice_weight": 1.0,
+  "cross_entropy_weight": 1.0,
+  "model": {
+    "in_channels": 1,
+    "num_classes": 4,
+    "base_channels": 8,
+    "depth": 3
+  },
+  "augmentation": {
+    "enabled": true,
+    "rotation_degrees": 10,
+    "scale_range": [0.95, 1.05],
+    "intensity_scale_range": [0.9, 1.1],
+    "intensity_shift_range": [-0.05, 0.05],
+    "horizontal_flip_probability": 0.5,
+    "vertical_flip_probability": 0.5
+  },
+  "data_loader": {
+    "pin_memory": false,
+    "persistent_workers": false,
+    "drop_last": false
+  },
+  "checkpoint_dir": "run-specific",
+  "log_path": "run-specific",
+  "resource_benchmark": {
+    "device": "mps",
+    "input_size": [384, 384],
+    "model": "base_channels=8, depth=3",
+    "batch_size": 1,
+    "measured_train_slices": 24,
+    "train_seconds_per_slice": 0.113,
+    "measured_validation_slices": 24,
+    "validation_seconds_per_slice": 0.03,
+    "estimated_full_epoch_minutes": 3.0,
+    "estimated_20_epoch_minutes": 60.0,
+    "benchmark_process_max_rss_bytes": 462405632,
+    "benchmark_mps_driver_allocated_bytes": 189431808,
+    "mps_recommended_max_bytes": 5726633984,
+    "note": "Bounded throughput and memory estimate from a disposable model on actual allowed training and validation slices; not used for optimization or checkpointing."
+  }
+}
