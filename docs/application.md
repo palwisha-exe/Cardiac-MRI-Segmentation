@@ -1,41 +1,42 @@
-# Local Streamlit application
+# Streamlit portfolio demo
 
-## Launch
+## Scope and launch
 
-From the project root, activate the existing Python 3.11 environment and launch Streamlit:
+The current application is deliberately **synthetic-demo-only**. It has no NIfTI uploader and does not apply the U-Net to MRI images. Its procedural grayscale scene and colored regions are illustrative shapes, not ACDC data, ground truth, or model predictions. The public model is fetched only to demonstrate anonymous artifact retrieval, SHA-256 verification, and strict architecture loading; it is not run on the synthetic scene.
+
+Install the project dependencies in the supported Python 3.11 environment, then run from the repository root:
 
 ```bash
-source .venv/bin/activate
+python -m pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-The app opens on localhost in a browser. It loads the existing Phase 4 best checkpoint automatically from `artifacts/runs/acdc_unet_phase4_20261214/checkpoints/best.pt`. The checkpoint is not recreated or modified; the app never starts training. It selects Apple MPS when available and otherwise uses CPU. Inference runs one 384×384 slice at a time to limit memory use on an 8 GB Mac.
+## Streamlit Community Cloud setup
 
-## Input and controls
+When creating the Cloud app, select these values:
 
-Upload one 3D NIfTI MRI file ending in `.nii` or `.nii.gz`. Spatial units must be declared as millimeters. The application rejects 2D and 4D inputs, invalid/singular geometry, non-finite intensities, very large volumes, and fields of view that exceed the existing 384×384 model canvas. Extract a single 3D frame from a cine sequence before upload; the app does not extract ED/ES frames itself. Labels are not accepted as a second input and are never treated as ground truth.
+1. Repository: `palwisha-exe/Cardiac-MRI-Segmentation`
+2. Branch: `main`
+3. Main file path: `app/streamlit_app.py`
+4. Python version: `3.11`
+5. Dependency file: `app/requirements.txt`
 
-The MRI is reoriented to canonical RAS, resampled to 1.4 mm in-plane with linear interpolation while preserving through-plane geometry, centered on a zero-padded 384×384 canvas, and normalized using nonzero-voxel p1–p99 scaling. This follows the preprocessing used for training and is parity-tested against `preprocess_pair`. Predictions are nearest-neighbour resampled back to the uploaded MRI's canonical voxel grid.
+Community Cloud installs dependencies from a recognized file beside the selected entrypoint before considering a root-level dependency file. `app/requirements.txt` is the lean app runtime; it omits research-only MONAI, SimpleITK, and pytest. No Hugging Face token or Streamlit secrets are required for anonymous access to the public model package. The app remains synthetic-demo-only, with real patient MRI upload and inference disabled. No deployment has been performed, and the Linux/Cloud dependency installation has not yet been validated.
 
-The slice viewer provides axial-slice navigation, class visibility controls, overlay opacity, and side-by-side views of the original MRI, colored prediction overlay, and predicted label map. Colors are RV cyan, MYO gold, and LV coral. The measurements tab reports predicted pixel counts, selected-slice area in cm², and voxel-count volume estimates in mL from the NIfTI affine. These geometry summaries are not ground-truth overlap metrics or clinical chamber-volume measurements.
+The public model is retrieved without a Hugging Face token from `palwisha-exe/cardiac-mri-segmentation`. The app pins and checks both the reviewed model and manifest SHA-256 values before strict loading. Hugging Face Hub caches downloaded files and Streamlit caches the loaded model for the process. A network or artifact verification failure leaves the synthetic illustration available and displays a generic status; it does not enable inference.
 
-## Checkpoint validation context
+For local, offline development, `CARDIAC_MRI_MODEL_DIR` may point to a directory containing the matching `model.safetensors` and `manifest.json`. The manifest SHA-256 is checked and tensors are loaded strictly. Do not use or configure the private `.pt` training checkpoint in this public app.
 
-The information panel reads validation scores directly from the saved best checkpoint. Phase 4 used 80 training and 20 patient-disjoint validation patients from the ACDC official training cohort. Best checkpoint selection used validation macro foreground Dice. Displayed scores are validation results, not independent test results. The official 50-patient testing cohort was not used for training, validation, checkpoint selection, app inference, or performance reporting. Earlier integrity and geometry audits inspected test-file presence and metadata only; no test predictions or performance metrics were generated.
+## Fail-closed mode configuration
 
-The Phase 4 patient-mean validation Dice scores are RV 0.8112, MYO 0.8202, and LV 0.9147. Full validation metrics and per-patient values are stored in the local, Git-ignored Phase 4 run directory. Recorded surface-distance values are also local-only; their physical millimeter interpretation is unverified because of conflicting NIfTI geometry and unknown units. The project owner reports written permission from Professor Pierre-Marc Jodoin for non-commercial official test evaluation. No test inference has been performed because geometry remains unresolved; any future write-up must disclose test-cohort use.
+Defaults are `CARDIAC_MRI_DEMO_MODE=true` and `CARDIAC_MRI_REAL_INFERENCE=false`. The application rejects settings that turn demo mode off or request real inference. No application flag can enable medical-image inference in this release. A future implementation requires a separate geometry policy, scientific review, security review, and explicit project approval.
 
-## Data handling and limitations
+## Shown research information
 
-The app runs locally by default. Upload bytes are held in the local Streamlit session, written to a temporary file only while NiBabel reads them, and removed when parsing completes. Predictions and the uploaded volume remain in local session memory until the session ends or another scan is analyzed. This is a 2D model trained on ACDC ED/ES frames. It has not been independently tested in this application, is not clinically validated, may fail on out-of-distribution acquisitions, and must not be used for diagnosis or treatment. Follow the ACDC non-commercial scientific research terms and citation requirements in `docs/methodology.md`.
+The page presents the verified Phase 4 validation scores only: patient means for 20 validation patients, used for checkpoint selection. No official test inference or test performance is claimed. It also describes the 2D U-Net, class mapping (background 0, RV 1, MYO 2, LV 3), dataset attribution, and known limitations.
 
-## Verification
+## Privacy, licensing, and limitations
 
-Run the automated tests and a synthetic upload-to-prediction smoke check with:
+No file uploader is provided, and the synthetic example is generated in memory. Do not enter or share patient-identifiable information. This page does not collect, log, or retain personal medical data through an upload feature because no such feature exists. If a future upload flow is added, uploaded bytes would be transmitted to and processed on the application server, not solely in the visitor's browser; that change would require a new privacy/security review and disclosure.
 
-```bash
-python -m pytest -q
-python scripts/smoke_app.py
-```
-
-The smoke check uses the saved best checkpoint with a generated NIfTI volume, verifies prediction and restored-volume geometry, and calculates voxel-derived measurements. It has no ground-truth mask and reports no accuracy score.
+The NIfTI geometry issue remains unresolved: active sform scaling conflicts with pixdim, qform is inactive, and spatial units are unknown. Physical millimeter interpretation is unverified. The app is a research/educational prototype, is not clinically validated, and must not be used for diagnosis or treatment. Dataset and model terms are described in `docs/DATASET_AND_LICENSE.md`; the ACDC dataset itself must not be redistributed.

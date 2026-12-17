@@ -44,8 +44,8 @@ Overlap scores are patient-level means; the macro foreground value averages the 
 - NIfTI spatial units are unknown; qform is inactive; active sform scales differ from pixdim. The correct physical geometry has not been established with authoritative ACDC guidance.
 - Since validation selected the checkpoint, validation performance may be optimistic.
 - The model is a 2D baseline trained on annotated ED/ES frames from a single challenge dataset. Generalization across scanners, institutions, populations, sequences, and unannotated phases is unknown.
-- The application accepts one 3D volume and does not select ED/ES phases from 4D cine data.
-- Pixel labels and affine-derived size estimates can be wrong; the application is not clinically validated.
+- The current Streamlit application is synthetic-demo-only: it has no MRI uploader and does not run model inference on real images.
+- The NIfTI geometry issue is unresolved, so real-image inference and physical measurements remain disabled/unverified; the application is not clinically validated.
 - Reproducibility of the code path is documented, but bitwise identical training across hardware/software versions is not guaranteed.
 
 ## Ethical use and licensing

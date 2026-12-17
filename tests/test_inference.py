@@ -1,18 +1,25 @@
 from __future__ import annotations
 
+import hashlib
+import json
+
 import nibabel as nib
 import numpy as np
 import pytest
 import torch
+from safetensors.torch import save_file
 
 from cardiac_mri_seg.data.preprocess import preprocess_pair
 from cardiac_mri_seg.inference import (
+    load_public_model,
+    load_best_model,
     prepare_uploaded_nifti,
     preprocess_nifti_image,
     predict_slices,
     restore_prediction_to_canonical,
     segmentation_measurements,
 )
+from cardiac_mri_seg.models.unet import UNet2D
 
 
 def _synthetic_nifti(shape=(48, 64, 5), spacing=(1.4, 1.4, 8.0)):
@@ -91,3 +98,78 @@ def test_measurements_use_affine_pixel_area_and_voxel_volume():
     assert result["slice_area_mm2"] == pytest.approx(24.0)
     assert result["volume_voxels"] == 8
     assert result["volume_ml"] == pytest.approx(0.192)
+
+
+def _write_synthetic_safetensors_bundle(directory, *, corrupt_hash=False):
+    directory.mkdir(parents=True, exist_ok=True)
+    model_path = directory / "synthetic.safetensors"
+    model = UNet2D(in_channels=1, num_classes=4, base_channels=4, depth=1).eval()
+    state = {name: tensor.detach().cpu().contiguous() for name, tensor in model.state_dict().items()}
+    save_file(state, str(model_path))
+    digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
+    if corrupt_hash:
+        digest = "0" * 64
+    manifest = {
+        "artifact": {"sha256": digest},
+        "source": {"selected_epoch": 20},
+        "model": {"configuration": {"in_channels": 1, "num_classes": 4, "base_channels": 4, "depth": 1}},
+        "validation_only_results": {
+            "patient_mean_per_class": {
+                name: {metric: 0.0 for metric in ("dice", "iou", "sensitivity", "precision")}
+                for name in ("RV", "MYO", "LV")
+            },
+            "macro_foreground_patient_mean": {
+                metric: 0.0 for metric in ("dice", "iou", "sensitivity", "precision")
+            },
+        },
+    }
+    (directory / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return model_path, model
+
+
+def test_safetensors_loader_needs_no_training_or_patient_metadata(tmp_path, monkeypatch):
+    model_path, expected_model = _write_synthetic_safetensors_bundle(tmp_path / "bundle")
+    monkeypatch.setenv("CARDIAC_MRI_CHECKPOINT", str(model_path))
+    actual_model, metadata, device = load_best_model(device=torch.device("cpu"))
+
+    assert device.type == "cpu"
+    assert metadata["artifact_format"] == "safetensors"
+    assert metadata["epoch"] == 20
+    assert "split" not in metadata
+    assert "training_config" not in metadata
+    sample = torch.randn(1, 1, 32, 32)
+    with torch.inference_mode():
+        torch.testing.assert_close(actual_model(sample), expected_model(sample), rtol=0, atol=0)
+
+
+def test_safetensors_loader_rejects_hash_mismatch(tmp_path):
+    model_path, _ = _write_synthetic_safetensors_bundle(tmp_path / "bundle", corrupt_hash=True)
+    with pytest.raises(ValueError, match="SHA-256"):
+        load_best_model(model_path, device=torch.device("cpu"))
+
+
+def test_public_model_loader_downloads_only_public_manifest_and_weights(tmp_path, monkeypatch):
+    model_path, expected_model = _write_synthetic_safetensors_bundle(tmp_path / "public")
+    import cardiac_mri_seg.inference as inference
+
+    monkeypatch.setattr(inference, "PUBLIC_MODEL_SHA256", hashlib.sha256(model_path.read_bytes()).hexdigest())
+    monkeypatch.setattr(inference, "PUBLIC_MANIFEST_SHA256", hashlib.sha256((tmp_path / "public" / "manifest.json").read_bytes()).hexdigest())
+    calls = []
+
+    # The test bundle uses a synthetic filename; map requested public filenames
+    # to the local fixture without accessing the network.
+    def mapped_download(**kwargs):
+        calls.append(kwargs)
+        return str(tmp_path / "public" / ("manifest.json" if kwargs["filename"] == "manifest.json" else model_path.name))
+
+    monkeypatch.setattr("cardiac_mri_seg.inference.hf_hub_download", mapped_download)
+    monkeypatch.delenv("CARDIAC_MRI_MODEL_DIR", raising=False)
+    model, metadata, device = load_public_model(device=torch.device("cpu"))
+    assert device.type == "cpu"
+    assert metadata["artifact_format"] == "safetensors"
+    assert [call["filename"] for call in calls] == ["manifest.json", "model.safetensors"]
+    assert all(call["repo_id"] == "palwisha-exe/cardiac-mri-segmentation" for call in calls)
+    assert all(call["token"] is False for call in calls)
+    sample = torch.randn(1, 1, 32, 32)
+    with torch.inference_mode():
+        torch.testing.assert_close(model(sample), expected_model(sample), rtol=0, atol=0)

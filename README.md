@@ -1,12 +1,12 @@
 # Cardiac MRI Segmentation
 
-A reproducible research pipeline and local demonstration application for segmenting the right ventricle (RV), left ventricular myocardium (MYO), and left ventricle (LV) in cardiac MRI. This project uses the ACDC dataset and a compact four-class 2D PyTorch U-Net.
+A reproducible research pipeline and synthetic-only portfolio application for segmenting the right ventricle (RV), left ventricular myocardium (MYO), and left ventricle (LV) in cardiac MRI. This project uses the ACDC dataset and a compact four-class 2D PyTorch U-Net.
 
 > **Research status:** The scores below are validation results from 20 patients in the ACDC training cohort. The validation partition selected the checkpoint. **No official test inference or test performance evaluation has been completed.** NIfTI spatial geometry remains unresolved, so physical spacing and surface distances are not verified. This prototype is **not clinically validated** and must not be used for diagnosis or treatment.
 
 ## Research objective
 
-This project implements a patient-level separated, configurable cardiac MRI segmentation workflow, records its settings and outcomes, and provides a local Streamlit viewer for model predictions. It is an engineering and reproducibility project, not a new segmentation architecture or a claim of state-of-the-art performance.
+This project implements a patient-level separated, configurable cardiac MRI segmentation workflow, records its settings and outcomes, and provides a synthetic-only Streamlit portfolio demo. It is an engineering and reproducibility project, not a new segmentation architecture or a claim of state-of-the-art performance.
 
 ## Features
 
@@ -15,7 +15,7 @@ This project implements a patient-level separated, configurable cardiac MRI segm
 - Configurable 2D U-Net with four labels: background 0, RV 1, MYO 2, LV 3.
 - Cross-entropy plus foreground soft Dice loss, synchronized geometric/intensity augmentation, logging, and checkpoint selection by validation macro Dice.
 - Dice, IoU, sensitivity, and precision calculated per patient and averaged across patients.
-- Local Streamlit inference interface with Apple MPS and CPU support.
+- Streamlit portfolio page with a generated synthetic illustration and verified public model-package metadata.
 - Synthetic default tests that run without the private ACDC archive, processed cache, patient split, or checkpoint.
 
 ## Method summary
@@ -102,7 +102,19 @@ This evaluates only the saved validation IDs; it is not official test evaluation
 streamlit run app/streamlit_app.py
 ```
 
-The application requires the Phase 4 checkpoint at `artifacts/runs/acdc_unet_phase4_20261214/checkpoints/best.pt`. **The checkpoint is not included in this public source set.** Without a separately authorized local checkpoint, the app will display an error and will not generate predictions or train a replacement model. See [application instructions](docs/application.md). The app is a local research demonstration only.
+The app is synthetic-demo-only: it has no MRI uploader and does not run predictions on real images. It downloads the sanitized Safetensors package anonymously from Hugging Face, verifies the manifest SHA-256, and strictly loads the declared U-Net architecture. The generated illustration is not MRI data, a ground-truth label, or a model prediction. Real-image inference remains disabled while NIfTI geometry is unresolved. See [application instructions](docs/application.md).
+
+### Streamlit Community Cloud deployment settings
+
+For a future deployment, choose:
+
+- Repository: `palwisha-exe/Cardiac-MRI-Segmentation`
+- Branch: `main`
+- Main file path: `app/streamlit_app.py`
+- Python version: `3.11`
+- Dependency file: `app/requirements.txt`
+
+Community Cloud checks for a dependency file beside the entrypoint before using a repository-root dependency file. The app-scoped file contains only runtime packages for the synthetic demo and public model verification. No Hugging Face token or Streamlit secrets are needed because the model repository is public and downloads are anonymous. The deployed app remains synthetic-demo-only; real patient MRI upload and inference are disabled. Linux/Community Cloud installation has not yet been validated.
 
 ## Limitations
 
